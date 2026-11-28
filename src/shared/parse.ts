@@ -412,19 +412,19 @@ export function parseUsagePayload(payload: unknown, context: ParseUsageContext):
     if (sources.has('api-key') && sources.has('wallet')) warnings.push('mixed-sources')
   }
 
-  // `auto` reads the window that is closest to exhaustion: an API-key 5h window
-  // always wins when it exists, otherwise the available window with the largest
-  // used share (ties fall back to the canonical narrow-to-wide order). A window
-  // with no percentage (unlimited, or a wallet with no limit) never outranks one
-  // that has a real share.
-  const fiveHour = visible.find(window => window.window === '5h' && window.available)
-  const ranked = visible
-    .filter(window => window.available)
-    .map((window, index) => ({ window, index }))
-    .sort((left, right) =>
-      (right.window.usedPercent ?? -1) - (left.window.usedPercent ?? -1)
-      || left.index - right.index)
-  const preferredWindow = fiveHour?.window ?? ranked[0]?.window.window ?? null
+  // The ball is a glanceable badge, not a dashboard: it reads the short rolling
+  // 5h key window when one exists, falls back to a 1d window (the key's daily
+  // limit first, then the subscription's daily limit), and never reaches past
+  // 1d. A 7d or 1m window is shown on the card only, so a wide window can never
+  // masquerade as a short one. A window with no percentage (unlimited, or a
+  // wallet with no limit) is not a candidate.
+  const candidates = visible.filter(window => window.available &&
+    (window.usedPercent !== null || window.remainingPercent !== null))
+  const pick = (id: '5h' | '1d'): QuotaWindow | null =>
+    candidates.find(window => window.window === id && window.source === 'api-key')
+    ?? candidates.find(window => window.window === id)
+    ?? null
+  const preferredWindow = (pick('5h') ?? pick('1d'))?.window ?? null
 
   const status = asString(body.status)
   const isValid = body.isValid === undefined ? true : body.isValid !== false

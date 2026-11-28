@@ -3,9 +3,10 @@
 English | [中文](README.md)
 
 An independent DeepSeek Harness plugin that puts a **liquid quota ball** in the
-bottom-right corner of the window and shows how much of your Sub2API
-subscription or API-key quota is used. Hover the ball for a card with the 5h,
-1d, 7d, and 1m windows, their remaining percentages, and real reset countdowns.
+bottom-right corner of the window and shows how much of your Sub2API quota is
+left (the 5h window first, then a 1d window). Hover the ball for a card with the
+5h, 1d, 7d, and 1m windows, their remaining percentages, and real reset
+countdowns.
 
 - Author: LingBrian
 - License: MIT
@@ -34,16 +35,19 @@ into one internal `QuotaWindow` model:
 
 Rules the implementation follows:
 
-- The **ball shows used percent; the card rows show remaining percent**. The two
-  meanings are never interchanged.
+- The **ball and the card both show remaining percent**, and the liquid fills to
+  the remaining share, so the number and the level always agree.
 - Used percent = `used / limit × 100`, remaining percent =
   `remaining / limit × 100`; the UI clamps only for display and keeps the raw
   numbers for diagnostics.
 - A window the endpoint does not report renders **N/A** — never a fake 0 % or 100 %.
-- The ball reads the window that needs attention: the 5h key window when one exists,
-  otherwise the window with the largest used share, tagged inside the ball
-  (`1d`/`7d`/`1m`). A subscription-only endpoint therefore shows a percentage
-  instead of N/A. Choose "5h key window only" in the settings to pin it strictly.
+- The ball reads short windows only: the 5h key window first, then a 1d window
+  (the key's daily limit outranks the subscription's daily limit). It is tagged
+  inside the ball (`1d`), and it **never** falls back to 7d or 1m — those live in
+  the card. Choose "5h key window only" in the settings to pin it strictly (a
+  missing 5h window then shows a gray N/A).
+- The liquid color still follows the **used** percentage band (green under 60 %,
+  yellow from 60 %, red from 85 %), so green always means "plenty left".
 - When the endpoint provides no reset instant, the countdown is **hidden**; it is
   never derived from a window start.
 - When API-key windows and subscription windows both exist, every row is labeled
@@ -88,9 +92,9 @@ Open **Settings → Sub2API quota**. The page has four blocks:
    show reset countdowns, auto-refresh interval (15–3600 s, default 60), ball
    size (24–64 px, default 36), reset ball position.
 2. **Quota dimension** — preferred source (auto / API key only / subscription
-   only), which window the ball reads (default "auto": the 5h key window when it
-   exists, otherwise the most-used window, tagged in the ball; or the strict 5h
-   window with a gray N/A when absent), UI language, simulated data.
+   only), which window the ball reads (default "auto": the 5h key window first,
+   then a 1d window, tagged in the ball; it never falls back to 7d or 1m; or the
+   strict 5h window with a gray N/A when absent), UI language, simulated data.
 3. **Endpoints** — display name, base URL, credential reference, API key, and a
    connection test.
 4. **Diagnostics** — last request state, last success time, configuration
@@ -129,9 +133,12 @@ A reverse-proxy prefix is preserved, query and fragment are dropped, and only
 - Default placement: bottom-right, 20 px from the right edge and 24 px from the
   bottom; default diameter 36 px.
 - A real circular liquid gauge: SVG `clipPath` plus a liquid body that grows from
-  the bottom, not a ring progress bar.
-- Colors: used below 60 % green `#22C55E`, 60–85 % yellow `#EAB308`, 85 % and
-  above red `#EF4444`, unknown gray.
+  the bottom, not a ring progress bar. **The liquid height is the remaining
+  share**, and so is the number in the middle (5h window first, then 1d, tagged
+  `5h`/`1d`).
+- The color is the health signal and follows the **used** percentage: below 60 %
+  green `#22C55E`, 60–85 % yellow `#EAB308`, 85 % and above red `#EF4444`,
+  unknown gray.
 - A slow wave animates the surface, level changes transition over about 300 ms,
   `prefers-reduced-motion` is respected, and animation can be switched off in the
   settings page.
@@ -211,8 +218,8 @@ is on both the ball and the card show a **SIMULATED** badge.
   stored, but they are not displayed at the same time.
 - Sub2API does not send subscription reset instants (only `weekly_window_start`),
   so subscription rows show no countdown; only API-key `reset_at` values do.
-- Wallet mode has no limit, so it has no percentage; without a 5h window the ball
-  stays neutral (N/A).
+- Wallet mode has no limit, so it has no percentage; without a 5h or 1d window the
+  ball stays neutral (N/A).
 - Nothing is cached to disk: after a DSH restart the plugin needs one successful
   request before it shows data.
 

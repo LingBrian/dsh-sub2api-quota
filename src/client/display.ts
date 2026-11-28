@@ -21,8 +21,12 @@ export interface BallReading {
   window: QuotaWindow | null
   /** Its id, used for the window tag. */
   windowId: QuotaWindowId | null
-  /** Used percentage clamped to `0..100`, or `null` for N/A. */
+  /** Dimension the window came from, for the accessible name. */
+  source: QuotaSource | null
+  /** Remaining percentage clamped to `0..100`: the number the ball shows and the level it fills to. */
   level: number | null
+  /** Used percentage clamped to `0..100`: drives the liquid color only. */
+  used: number | null
   /** Whether the snapshot is simulated. */
   simulated: boolean
 }
@@ -30,23 +34,39 @@ export interface BallReading {
 /**
  * Choose the window the ball reads.
  *
+ * The ball shows **remaining** percent (the card's rows do too, so the two never
+ * disagree), while its liquid color still follows the original used-percent
+ * bands: green below 60 % used, yellow from 60 %, red from 85 %.
+ *
  * @param snapshot - latest snapshot, or `null`.
  * @param config - effective configuration.
  * @returns the reading, with `level: null` when no usable window exists.
  */
 export function ballReading(snapshot: UsageSnapshot | null, config: PublicConfig): BallReading {
-  if (snapshot === null) return { window: null, windowId: null, level: null, simulated: false }
-  const preferred = config.ballMetric === '5h' ? '5h' : snapshot.preferredWindow
-  const candidates = preferred === null ? [] : snapshot.windows.filter(window => window.window === preferred)
-  // API-key windows outrank another dimension carrying the same id, so a 5h
+  const empty: BallReading = { window: null, windowId: null, source: null, level: null, used: null, simulated: false }
+  if (snapshot === null) return empty
+
+  // `auto` follows the snapshot's 5h-then-1d preference; `5h` refuses to fall
+  // back, so a missing 5h window stays a gray N/A instead of borrowing another
+  // window's numbers. A wide window (7d/1m) is never a ball candidate, even if a
+  // malformed payload names one.
+  const preferred = snapshot.preferredWindow
+  if (preferred !== '5h' && preferred !== '1d') return { ...empty, simulated: snapshot.simulated }
+  if (config.ballMetric === '5h' && preferred !== '5h') return { ...empty, simulated: snapshot.simulated }
+
+  const candidates = snapshot.windows.filter(window => window.window === preferred)
+  // An API-key window outranks another dimension carrying the same id, so a 5h
   // key window is never silently replaced by a subscription row.
   const chosen = candidates.find(window => window.source === 'api-key')
     ?? candidates.find(window => window.available)
     ?? null
+  if (chosen === null) return { ...empty, simulated: snapshot.simulated }
   return {
     window: chosen,
-    windowId: chosen?.window ?? null,
-    level: chosen === null ? null : clampPercent(chosen.usedPercent),
+    windowId: chosen.window,
+    source: chosen.source,
+    level: clampPercent(chosen.remainingPercent),
+    used: clampPercent(chosen.usedPercent),
     simulated: snapshot.simulated,
   }
 }

@@ -88,32 +88,40 @@ function configOf(patch: Partial<PublicConfig> = {}): PublicConfig {
 }
 
 describe('ballReading', () => {
-  it('reads the 5h window used percent', () => {
+  it('reads the 5h window remaining percent and fills the liquid to it', () => {
     const reading = ballReading(snapshotOf([windowOf({ used: 2.6, limit: 4 })]), configOf())
     assert.equal(reading.windowId, '5h')
-    assert.equal(reading.level, 65)
+    assert.equal(reading.level, 35)
+    // The color band still follows used percent, so green means healthy.
+    assert.equal(reading.used, 65)
   })
 
-  it('returns no level when the endpoint reports no 5h window', () => {
-    const snapshot = snapshotOf([windowOf({ window: '7d', source: 'api-key', resetAt: null })])
+  it('keeps N/A in strict 5h mode when the endpoint reports no 5h window', () => {
+    const snapshot = snapshotOf([windowOf({ window: '1d', source: 'subscription', resetAt: null })], { preferredWindow: '1d' })
     const reading = ballReading(snapshot, configOf({ ballMetric: '5h' }))
+    assert.equal(reading.window, null)
+    assert.equal(reading.level, null)
+    assert.equal(reading.used, null)
+  })
+
+  it('never borrows a 7d or 1m window when no 5h or 1d window exists', () => {
+    const snapshot = snapshotOf([
+      windowOf({ window: '7d', used: 1, limit: 4 }),
+      windowOf({ window: '1m', source: 'subscription', used: 3.9, limit: 4 }),
+    ], { preferredWindow: null })
+    const reading = ballReading(snapshot, configOf())
     assert.equal(reading.window, null)
     assert.equal(reading.level, null)
   })
 
-  it('follows the Host-preferred window when configured to auto', () => {
-    const snapshot = snapshotOf([
-      windowOf({ window: '7d', used: 1, limit: 4 }),
-      windowOf({ window: '1m', source: 'subscription', used: 3, limit: 4 }),
-    ], { preferredWindow: '1m' })
-    const reading = ballReading(snapshot, configOf({ ballMetric: 'auto' }))
-    assert.equal(reading.windowId, '1m')
-    assert.equal(reading.level, 75)
+  it('ignores a payload that still names a wide window', () => {
+    const snapshot = snapshotOf([windowOf({ window: '7d' })], { preferredWindow: '7d' })
+    assert.equal(ballReading(snapshot, configOf()).level, null)
   })
 
-  it('reads a subscription-only endpoint by default instead of showing N/A', () => {
-    // Default configuration: `auto` with no 5h window, so the Host-preferred
-    // daily window drives the ball and its window tag.
+  it('falls back to the 1d window by default instead of showing N/A', () => {
+    // Default configuration: `auto` with no 5h window, so the daily window
+    // drives the ball and its window tag.
     const snapshot = snapshotOf([
       windowOf({ window: '1d', source: 'subscription', used: 9, limit: 50 }),
       windowOf({ window: '7d', source: 'subscription', used: 13.2, limit: 200 }),
@@ -121,7 +129,9 @@ describe('ballReading', () => {
     const reading = ballReading(snapshot, configOf())
     assert.equal(configOf().ballMetric, 'auto')
     assert.equal(reading.windowId, '1d')
-    assert.equal(reading.level, 18)
+    assert.equal(reading.source, 'subscription')
+    assert.equal(reading.level, 82)
+    assert.equal(reading.used, 18)
   })
 
   it('prefers an API-key 5h row over another dimension carrying the same id', () => {
@@ -131,7 +141,7 @@ describe('ballReading', () => {
     ])
     const reading = ballReading(snapshot, configOf())
     assert.equal(reading.window?.source, 'api-key')
-    assert.equal(reading.level, 25)
+    assert.equal(reading.level, 75)
   })
 
   it('has no level before the first successful answer', () => {

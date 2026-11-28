@@ -99,13 +99,15 @@ describe('parseUsagePayload — quota_limited', () => {
     assert.equal(parseUsagePayload(quotaLimited, context).preferredWindow, '5h')
   })
 
-  it('has no 5h window when the endpoint omits it', () => {
+  it('never hands a 7d window to the ball', () => {
     const snapshot = parseUsagePayload({
       ...quotaLimited,
       rate_limits: [quotaLimited.rate_limits[1]],
     }, context)
     assert.equal(findWindow(snapshot.windows, '5h'), undefined)
-    assert.equal(snapshot.preferredWindow, '7d')
+    // 7d is still parsed and shown on the card, but the ball stops at 1d.
+    assert.equal(findWindow(snapshot.windows, '7d')?.usedPercent, 78)
+    assert.equal(snapshot.preferredWindow, null)
   })
 
   it('has no 1m window when only key limits exist', () => {
@@ -203,12 +205,12 @@ describe('parseUsagePayload — subscription', () => {
   it('never presents a subscription window as a 5h window', () => {
     const snapshot = parseUsagePayload(subscriptionBody, context)
     assert.equal(findWindow(snapshot.windows, '5h'), undefined)
-    // No 5h window exists, so `auto` reads the binding window: daily is 25 %
-    // used against the weekly 24 %, and the ball labels it `1d`.
+    // No 5h window exists, so the ball falls back to the daily subscription
+    // window and labels it `1d`; it is never presented as a 5h reading.
     assert.equal(snapshot.preferredWindow, '1d')
   })
 
-  it('reads the window closest to exhaustion when no 5h window exists', () => {
+  it('reads the daily subscription window when there is no 5h window', () => {
     const snapshot = parseUsagePayload({
       ...subscriptionBody,
       subscription: {
@@ -217,7 +219,25 @@ describe('parseUsagePayload — subscription', () => {
         monthly_usage_usd: 90,
       },
     }, context)
-    assert.equal(snapshot.preferredWindow, '1m')
+    // A 1m window at 90 % used is still not the ball's window: 1d wins because
+    // it is the short window that exists.
+    assert.equal(windowOf(snapshot.windows, '1m', 'subscription').usedPercent, 90)
+    assert.equal(snapshot.preferredWindow, '1d')
+  })
+
+  it('stops at 1d and never prefers a wide window over it', () => {
+    const snapshot = parseUsagePayload({
+      ...subscriptionBody,
+      subscription: {
+        daily_limit_usd: null,
+        daily_usage_usd: null,
+        weekly_limit_usd: 100,
+        weekly_usage_usd: 96,
+      },
+    }, context)
+    assert.equal(findWindow(snapshot.windows, '1d'), undefined)
+    assert.equal(findWindow(snapshot.windows, '7d')?.usedPercent, 96)
+    assert.equal(snapshot.preferredWindow, null)
   })
 
   it('prefers the 5h key window over a more-used subscription window', () => {

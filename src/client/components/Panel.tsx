@@ -138,6 +138,8 @@ export function Panel(props: PanelProps): React.ReactElement {
   }
   if (snapshot !== null && config.ballMetric === '5h' && !snapshot.windows.some(window => window.window === '5h')) {
     notices.push(React.createElement('p', { className: 'sq-notice', key: 'no5h' }, t('panel.no5h')))
+  } else if (snapshot !== null && config.ballMetric !== '5h' && snapshot.preferredWindow === null) {
+    notices.push(React.createElement('p', { className: 'sq-notice', key: 'noshort' }, t('panel.noShortWindow')))
   }
 
   const rows = snapshot === null

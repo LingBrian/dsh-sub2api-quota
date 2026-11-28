@@ -12,7 +12,7 @@ import type { QuotaWindowId, PublicConfig, UsageView } from '../../shared/types.
 import { WAVE_PERIOD } from '../../shared/types.ts'
 import { fallbackConfig } from '../rpc.ts'
 import type { BallPosition } from '../store.ts'
-import { ballReading } from '../display.ts'
+import { ballReading, sourceLabel } from '../display.ts'
 import { liquidColor } from '../../shared/format.ts'
 import type { SurfaceProps } from './contract.ts'
 import { Panel } from './Panel.tsx'
@@ -138,8 +138,11 @@ export function Ball(props: SurfaceProps): React.ReactElement | null {
   const size = clamp(config.ballSize, MIN_SIZE, MAX_SIZE)
   const snapshot = view?.snapshot ?? null
   const reading = ballReading(snapshot, config)
+  // The ball reads *remaining*: the number and the liquid level agree. Its color
+  // is the health signal, so it follows the used percentage's original bands
+  // (green under 60 % used, yellow from 60 %, red from 85 %).
   const level = reading.level
-  const fill = liquidColor(level)
+  const fill = liquidColor(reading.used)
   const motion = config.animateLiquid ? 'on' : 'off'
 
   const maxX = Math.max(DRAG_INSET, box.width - size - DRAG_INSET)
@@ -218,11 +221,18 @@ export function Ball(props: SurfaceProps): React.ReactElement | null {
   if (!config.enabled) return null
 
   const label = level === null ? t('common.unknown') : `${String(Math.round(level))}%`
-  const ariaKey = level === null ? 'ball.ariaUnknown' : 'ball.aria'
-  const ariaParams = level === null ? undefined : { percent: `${String(Math.round(level))}%` }
+  const windowTag = reading.windowId === null ? null : t(`tag.${reading.windowId}`)
+  const sourceName = reading.source === null ? null : sourceLabel(reading.source, t)
+  const detail = windowTag === null || sourceName === null
+    ? t('ball.title')
+    : t('ball.titleDetail', {
+      window: windowTag,
+      source: sourceName,
+      percent: level === null ? t('common.unknown') : `${String(Math.round(level))}%`,
+    })
   const aria = reading.simulated
-    ? `${t('ball.ariaSimulated')} — ${t(ariaKey, ariaParams)}`
-    : t(ariaKey, ariaParams)
+    ? `${t('ball.ariaSimulated')} — ${detail}`
+    : detail
   const showWindowTag = reading.windowId !== null && reading.windowId !== '5h'
   const transform = `translateY(${String(100 - (level ?? 0))}px)`
 
@@ -243,7 +253,7 @@ export function Ball(props: SurfaceProps): React.ReactElement | null {
         'aria-haspopup': 'dialog',
         'aria-expanded': panel !== 'hidden',
         'data-dragging': dragging ? 'true' : undefined,
-        title: t('ball.title'),
+        title: detail,
         style: {
           width: `${String(size)}px`,
           height: `${String(size)}px`,
@@ -303,8 +313,8 @@ export function Ball(props: SurfaceProps): React.ReactElement | null {
         'span',
         { className: 'sq-ball-label', style: { color: labelColor(level, fill) } },
         label,
-        showWindowTag && reading.windowId !== null
-          ? React.createElement('span', { className: 'sq-ball-window' }, t(`tag.${reading.windowId}`))
+        showWindowTag && windowTag !== null
+          ? React.createElement('span', { className: 'sq-ball-window' }, windowTag)
           : null,
       ),
       reading.simulated

@@ -93,7 +93,11 @@ export interface UsageSnapshot {
   isValid: boolean
   /** Every normalized window, in canonical order. */
   windows: QuotaWindow[]
-  /** Window the ball should read when `ballMetric` is `auto`. */
+  /**
+   * Window the ball reads when `ballMetric` is `auto`: the 5h key window when
+   * available, otherwise a 1d window, otherwise `null`. Never a 7d or 1m
+   * window, so a wide window is never displayed as a short one.
+   */
   preferredWindow: QuotaWindowId | null
   /** Subscription expiry reported by the endpoint. */
   subscriptionExpiresAt: string | null
