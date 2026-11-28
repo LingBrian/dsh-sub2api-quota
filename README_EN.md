@@ -66,7 +66,17 @@ Rules the implementation follows:
    containing `package.json`);
 3. Enable it and open a new session; the ball appears in the bottom-right corner.
 
-### 2. GitHub URL
+### 2. From npm (recommended)
+
+```bash
+dsh plugin --profile desktop add dsh-sub2api-quota
+# Web profile: dsh plugin --profile web add dsh-sub2api-quota
+```
+
+Package page: <https://www.npmjs.com/package/dsh-sub2api-quota>. You can also
+enter the package name `dsh-sub2api-quota` in Plugin Manager → Add plugin.
+
+### 3. GitHub URL
 
 In a Web CLI that supports `dsh plugin add`:
 
@@ -77,7 +87,7 @@ dsh plugin --profile web add https://github.com/LingBrian/dsh-sub2api-quota
 The repository commits its build output (`lib/index.js`, `lib/client.js`), so a
 Git install loads without an extra build step.
 
-### 3. Packed tarball
+### 4. Packed tarball
 
 ```bash
 npm pack            # produces dsh-sub2api-quota-<version>.tgz

@@ -57,7 +57,17 @@ Authorization: Bearer {apiKey}
 2. 选择 **Add plugin**（添加插件），指向本仓库目录（包含 `package.json` 的那一层）；
 3. 启用后新开一个会话，右下角出现圆球。
 
-### 方式二：通过 GitHub 仓库地址安装
+### 方式二：从 npm 安装（推荐）
+
+```bash
+dsh plugin --profile desktop add dsh-sub2api-quota
+# Web 配置：dsh plugin --profile web add dsh-sub2api-quota
+```
+
+npm 包页面：<https://www.npmjs.com/package/dsh-sub2api-quota>。也可以直接在插件管理器的
+“添加插件”里填入包名 `dsh-sub2api-quota`。
+
+### 方式三：通过 GitHub 仓库地址安装
 
 在支持 `dsh plugin add` 的 Web CLI 中：
 
@@ -68,7 +78,7 @@ dsh plugin --profile web add https://github.com/LingBrian/dsh-sub2api-quota
 仓库已提交构建产物 `lib/index.js` 与 `lib/client.js`，因此直接从 Git 安装即可加载，
 无需额外的构建步骤。
 
-### 方式三：安装打包好的压缩包
+### 方式四：安装打包好的压缩包
 
 ```bash
 npm pack            # 生成 dsh-sub2api-quota-<version>.tgz

@@ -3,12 +3,18 @@
   "version": "0.1.0",
   "description": "Sub2API subscription quota monitor for DeepSeek Harness: a frame-wide liquid quota ball, a hover card, and a settings page.",
   "keywords": [
+    "deepseek-harness",
     "dsh",
     "dsh-plugin",
-    "deepseek-harness",
+    "dsh-bundle",
+    "cordis",
+    "plugin",
     "sub2api",
     "quota",
-    "usage"
+    "usage-monitor",
+    "liquid-gauge",
+    "typescript",
+    "react"
   ],
   "type": "module",
   "main": "./lib/index.js",
@@ -62,12 +68,17 @@
     "url": "https://github.com/LingBrian/dsh-sub2api-quota/issues"
   },
   "homepage": "https://github.com/LingBrian/dsh-sub2api-quota#readme",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test tests/*.test.ts",
     "check": "npm run build && npm run typecheck && npm run test && node scripts/check-package.mjs",
     "pack": "npm run build && node -e \"require('node:fs').mkdirSync('.artifacts',{recursive:true})\" && npm pack --pack-destination .artifacts",
+    "prepublishOnly": "npm run check",
     "clean": "node -e \"require('node:fs').rmSync('lib',{recursive:true,force:true})\""
   },
   "devDependencies": {
