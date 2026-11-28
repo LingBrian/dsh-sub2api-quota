@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Sub2API quota ball and hover card">
+  <title>Sub2API quota — floating ball and hover card</title>
+  <desc>A frame-wide illustration of the plugin: a liquid ball in the bottom-right corner and a hover card listing three quota windows with remaining bars.</desc>
+  <defs>
+    <linearGradient id="canvas" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#eef1f7"/>
+      <stop offset="1" stop-color="#dde3ef"/>
+    </linearGradient>
+    <linearGradient id="liquid" x1="0" y1="196" x2="0" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3ddc8a"/>
+      <stop offset="1" stop-color="#12a05a"/>
+    </linearGradient>
+    <linearGradient id="ballShade" x1="0" y1="182" x2="0" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.05"/>
+    </linearGradient>
+    <clipPath id="ballClip">
+      <circle cx="578" cy="212" r="32"/>
+    </clipPath>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#1b2540" flood-opacity="0.18"/>
+    </filter>
+    <filter id="ballShadow" x="-60%" y="-60%" width="220%" height="230%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1b2540" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- window canvas -->
+  <rect width="640" height="300" fill="url(#canvas)"/>
+  <rect x="32" y="32" width="576" height="204" rx="16" fill="#ffffff" fill-opacity="0.82"/>
+  <rect x="32" y="32" width="576" height="34" rx="16" fill="#f4f6fb"/>
+  <circle cx="52" cy="49" r="5" fill="#c9d2e5"/>
+  <circle cx="70" cy="49" r="5" fill="#c9d2e5"/>
+  <circle cx="88" cy="49" r="5" fill="#c9d2e5"/>
+  <rect x="132" y="43" width="190" height="12" rx="6" fill="#e6ebf5"/>
+  <rect x="60" y="90" width="330" height="10" rx="5" fill="#eef1f8"/>
+  <rect x="60" y="112" width="256" height="10" rx="5" fill="#eef1f8"/>
+  <rect x="60" y="134" width="298" height="10" rx="5" fill="#eef1f8"/>
+
+  <!-- composer placeholder -->
+  <rect x="196" y="252" width="248" height="28" rx="14" fill="#ffffff" fill-opacity="0.9"/>
+  <rect x="214" y="262" width="150" height="8" rx="4" fill="#e6ebf5"/>
+
+  <!-- hover card -->
+  <g filter="url(#softShadow)">
+    <rect x="330" y="74" width="212" height="112" rx="14" fill="#ffffff"/>
+  </g>
+  <rect x="348" y="90" width="16" height="16" rx="5" fill="#e3e9ff"/>
+  <circle cx="356" cy="98" r="4" fill="#4d6bfe"/>
+  <rect x="372" y="92" width="88" height="8" rx="4" fill="#cfd8ea"/>
+  <rect x="372" y="105" width="56" height="6" rx="3" fill="#e6ebf5"/>
+  <rect x="512" y="92" width="12" height="12" rx="4" fill="#e6ebf5"/>
+
+  <!-- row 1 -->
+  <rect x="348" y="126" width="30" height="7" rx="3.5" fill="#c4cee2"/>
+  <rect x="474" y="126" width="50" height="7" rx="3.5" fill="#b9c5dd"/>
+  <rect x="348" y="139" width="176" height="6" rx="3" fill="#edf0f7"/>
+  <rect x="348" y="139" width="114" height="6" rx="3" fill="#22c55e"/>
+
+  <!-- row 2 -->
+  <rect x="348" y="154" width="24" height="7" rx="3.5" fill="#c4cee2"/>
+  <rect x="486" y="154" width="38" height="7" rx="3.5" fill="#b9c5dd"/>
+  <rect x="348" y="167" width="176" height="6" rx="3" fill="#edf0f7"/>
+  <rect x="348" y="167" width="78" height="6" rx="3" fill="#eab308"/>
+
+  <!-- ball -->
+  <g filter="url(#ballShadow)">
+    <circle cx="578" cy="212" r="32" fill="#f4f6fb" stroke="#ffffff" stroke-width="3"/>
+  </g>
+  <g clip-path="url(#ballClip)">
+    <rect x="540" y="182" width="76" height="62" fill="#eef1f7"/>
+    <path d="M540 206 Q 548 199 556 206 T 572 206 T 588 206 T 604 206 T 620 206 L 620 250 L 540 250 Z" fill="url(#liquid)"/>
+    <rect x="540" y="182" width="76" height="62" fill="url(#ballShade)"/>
+  </g>
+  <circle cx="578" cy="212" r="32" fill="none" stroke="#cfd8ea" stroke-width="2"/>
+  <path d="M562 200 A 18 18 0 0 1 584 195" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,13 @@
+# dsh-sub2api-quota — bundle patch.
+#
+# One Loader row owns the Host half (credential resolution, the /v1/usage
+# request, normalization, caching, and the /sub2api-quota RPC channel). The
+# package's `dsh.client` declaration adds the browser half (floating ball,
+# hover card, settings page).
+#
+# The row starts with an empty config so every default comes from the plugin's
+# own Config schema; the settings page writes only the fields the user changes.
+- insert:
+    - id: sub2api-quota
+      name: dsh-sub2api-quota
+      config: {}

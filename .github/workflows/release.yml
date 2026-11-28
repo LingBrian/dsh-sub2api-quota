@@ -1,0 +1,103 @@
+name: Release
+
+# Publishing is deliberate: pushing a `v*` tag is the only trigger.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: verify the tag
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Version consistency
+        id: version
+        run: |
+          node -e "
+          const pkg = require('./package.json')
+          const tag = process.env.GITHUB_REF_NAME
+          if ('v' + pkg.version !== tag) {
+            console.error('tag ' + tag + ' does not match package.json ' + pkg.version)
+            process.exit(1)
+          }
+          console.log('version=' + pkg.version)
+          " >> "$GITHUB_OUTPUT"
+
+      - name: Build, typecheck, test, verify packaging
+        run: pnpm run check
+
+      - name: Committed build output must match the sources
+        run: git diff --exit-code -- lib
+
+  release:
+    name: publish the installable package
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Pack
+        run: pnpm run pack
+
+      - name: Verify the packed file list
+        run: |
+          set -euo pipefail
+          tarball="$(ls .artifacts/*.tgz | head -n1)"
+          echo "packed: $tarball"
+          tar -tzf "$tarball" | sort
+
+      - name: Checksums
+        run: |
+          cd .artifacts
+          sha256sum ./*.tgz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${{ needs.verify.outputs.version }}"
+          gh release create "$GITHUB_REF_NAME" \
+            --title "dsh-sub2api-quota $version" \
+            --generate-notes \
+            .artifacts/*.tgz .artifacts/SHA256SUMS.txt

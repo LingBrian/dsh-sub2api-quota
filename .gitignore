@@ -1,0 +1,13 @@
+node_modules/
+.build/
+.artifacts/
+*.tgz
+.research/
+.tmp/
+*.log
+.DS_Store
+Thumbs.db
+
+# `lib/` is intentionally committed: DeepSeek Harness resolves the built Host
+# and browser entries from the package, so a GitHub-URL install must contain
+# them. CI rebuilds and fails if the committed output drifts from the sources.
