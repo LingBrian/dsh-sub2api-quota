@@ -44,4 +44,7 @@ jobs:
         with:
           name: dsh-sub2api-quota-tarball
           path: .artifacts/*.tgz
+          # `.artifacts` is a dot-directory, and upload-artifact v4 skips hidden
+          # paths unless this is enabled.
+          include-hidden-files: true
           if-no-files-found: error
