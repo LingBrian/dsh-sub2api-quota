@@ -1,0 +1,9 @@
+# Keep every text file LF in the repository and in the working tree, so the
+# committed `lib/` output matches what `pnpm run build` regenerates (CI enforces
+# that with `git diff --exit-code -- lib`).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.tgz binary
+*.woff2 binary
