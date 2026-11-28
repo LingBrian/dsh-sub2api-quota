@@ -99,7 +99,7 @@ export function fallbackConfig(): PublicConfig {
     showResetTime: true,
     quotaSource: 'auto',
     language: 'auto',
-    ballMetric: '5h',
+    ballMetric: 'auto',
     mockScenario: 'off',
   }
 }

@@ -40,6 +40,10 @@ Rules the implementation follows:
   `remaining / limit × 100`; the UI clamps only for display and keeps the raw
   numbers for diagnostics.
 - A window the endpoint does not report renders **N/A** — never a fake 0 % or 100 %.
+- The ball reads the window that needs attention: the 5h key window when one exists,
+  otherwise the window with the largest used share, tagged inside the ball
+  (`1d`/`7d`/`1m`). A subscription-only endpoint therefore shows a percentage
+  instead of N/A. Choose "5h key window only" in the settings to pin it strictly.
 - When the endpoint provides no reset instant, the countdown is **hidden**; it is
   never derived from a window start.
 - When API-key windows and subscription windows both exist, every row is labeled
@@ -84,8 +88,9 @@ Open **Settings → Sub2API quota**. The page has four blocks:
    show reset countdowns, auto-refresh interval (15–3600 s, default 60), ball
    size (24–64 px, default 36), reset ball position.
 2. **Quota dimension** — preferred source (auto / API key only / subscription
-   only), which window the ball reads (default 5h, gray N/A when absent; or the
-   widest available window), UI language, simulated data.
+   only), which window the ball reads (default "auto": the 5h key window when it
+   exists, otherwise the most-used window, tagged in the ball; or the strict 5h
+   window with a gray N/A when absent), UI language, simulated data.
 3. **Endpoints** — display name, base URL, credential reference, API key, and a
    connection test.
 4. **Diagnostics** — last request state, last success time, configuration

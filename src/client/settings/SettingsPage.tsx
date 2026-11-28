@@ -78,6 +78,31 @@ function Switch(props: {
 }
 
 /**
+ * Shorten a provider mask so a badge or placeholder cannot stretch the card.
+ *
+ * @param masked - mask reported by the credential provider.
+ * @returns a mask of at most 21 characters.
+ */
+function shortMask(masked: string): string {
+  if (masked.length <= 21) return masked
+  return `${masked.slice(0, 12)}…${masked.slice(-4)}`
+}
+
+/**
+ * Human-readable credential source.
+ *
+ * @param source - provider-reported source id.
+ * @param t - translator.
+ * @returns the label.
+ */
+function sourceText(source: string | null | undefined, t: SettingsPageProps['t']): string {
+  if (source === null || source === undefined) return t('settings.sourceUnknown')
+  if (source === 'file' || source === 'keychain') return t('settings.sourceFile')
+  if (source === 'env' || source === 'environment' || source === 'process') return t('settings.sourceEnv')
+  return source
+}
+
+/**
  * The settings page.
  *
  * @param props - surface props (and the shell's `close` affordance).
@@ -341,7 +366,7 @@ export function SettingsPage(props: SettingsPageProps): React.ReactElement {
         'select',
         {
           className: 'sq-select',
-          style: { width: '220px' },
+          style: { width: '248px' },
           value: config.ballMetric,
           disabled: !writable,
           'aria-label': t('settings.ballMetric'),
@@ -441,7 +466,7 @@ export function SettingsPage(props: SettingsPageProps): React.ReactElement {
         ? null
         : React.createElement('p', { className: 'sq-hint' },
           `${t('settings.credentialRef')}: ${keyStatus.ref} - ${keyStatus.configured
-            ? t('settings.apiKeyStored', { masked: keyStatus.masked ?? '***' })
+            ? t('settings.apiKeyStored', { masked: shortMask(keyStatus.masked ?? '***') })
             : t('settings.apiKeyMissing')}`),
       warnings.length === 0
         ? null
@@ -523,9 +548,7 @@ function renderProfile(props: ProfileCardProps): React.ReactElement {
       React.createElement('span', {
         className: 'sq-badge',
         'data-tone': keyConfigured ? 'muted' : 'bad',
-      }, keyConfigured
-        ? t('settings.apiKeyStored', { masked: publicProfile?.masked ?? '****' })
-        : t('settings.apiKeyMissing')),
+      }, keyConfigured ? t('settings.apiKeyBadgeOn') : t('settings.apiKeyBadgeOff')),
       React.createElement('button', {
         type: 'button',
         className: 'sq-text-button',
@@ -600,7 +623,7 @@ function renderProfile(props: ProfileCardProps): React.ReactElement {
           autoComplete: 'off',
           spellCheck: false,
           placeholder: keyConfigured
-            ? t('settings.apiKeyStored', { masked: publicProfile?.masked ?? '****' })
+            ? t('settings.apiKeyStored', { masked: shortMask(publicProfile?.masked ?? '****') })
             : t('settings.apiKeyPlaceholder'),
           value: keyDraft,
           disabled: busy,
@@ -625,13 +648,15 @@ function renderProfile(props: ProfileCardProps): React.ReactElement {
           className: 'sq-button',
           'data-variant': 'danger',
           disabled: busy || !keyConfigured,
+          title: t('settings.apiKeyClear'),
+          'aria-label': t('settings.apiKeyClear'),
           onClick: props.onClearKey,
-        }, t('settings.apiKeyClear')),
+        }, t('settings.apiKeyClearShort')),
       ),
       React.createElement('span', { className: 'sq-hint' }, t('settings.apiKeyHint')),
       React.createElement('span', { className: 'sq-hint' },
         keyConfigured
-          ? t('settings.apiKeyFromEnv', { source: publicProfile?.credentialSource ?? 'stored' })
+          ? t('settings.apiKeyFromEnv', { source: sourceText(publicProfile?.credentialSource, t) })
           : t('settings.apiKeyMissing')),
     ),
     React.createElement(

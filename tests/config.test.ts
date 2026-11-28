@@ -29,7 +29,7 @@ describe('resolveConfig', () => {
     assert.equal(config.showResetTime, true)
     assert.equal(config.quotaSource, 'auto')
     assert.equal(config.language, 'auto')
-    assert.equal(config.ballMetric, '5h')
+    assert.equal(config.ballMetric, 'auto')
     assert.equal(config.mockScenario, 'off')
   })
 
@@ -94,7 +94,7 @@ describe('resolveConfig', () => {
     const { config } = resolveConfig({ quotaSource: 'nope', language: 'fr', ballMetric: '1m', mockScenario: '42' })
     assert.equal(config.quotaSource, 'auto')
     assert.equal(config.language, 'auto')
-    assert.equal(config.ballMetric, '5h')
+    assert.equal(config.ballMetric, 'auto')
     assert.equal(config.mockScenario, 'off')
   })
 

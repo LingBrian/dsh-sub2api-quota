@@ -203,7 +203,31 @@ describe('parseUsagePayload — subscription', () => {
   it('never presents a subscription window as a 5h window', () => {
     const snapshot = parseUsagePayload(subscriptionBody, context)
     assert.equal(findWindow(snapshot.windows, '5h'), undefined)
-    assert.equal(snapshot.preferredWindow, '7d')
+    // No 5h window exists, so `auto` reads the binding window: daily is 25 %
+    // used against the weekly 24 %, and the ball labels it `1d`.
+    assert.equal(snapshot.preferredWindow, '1d')
+  })
+
+  it('reads the window closest to exhaustion when no 5h window exists', () => {
+    const snapshot = parseUsagePayload({
+      ...subscriptionBody,
+      subscription: {
+        ...subscriptionBody.subscription,
+        monthly_limit_usd: 100,
+        monthly_usage_usd: 90,
+      },
+    }, context)
+    assert.equal(snapshot.preferredWindow, '1m')
+  })
+
+  it('prefers the 5h key window over a more-used subscription window', () => {
+    const snapshot = parseUsagePayload({
+      ...subscriptionBody,
+      rate_limits: [
+        { window: '5h', limit: 10, used: 1, remaining: 9 },
+      ],
+    }, context)
+    assert.equal(snapshot.preferredWindow, '5h')
   })
 
   it('supports a monthly limit and labels it 1m', () => {

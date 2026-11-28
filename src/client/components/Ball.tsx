@@ -304,7 +304,7 @@ export function Ball(props: SurfaceProps): React.ReactElement | null {
         { className: 'sq-ball-label', style: { color: labelColor(level, fill) } },
         label,
         showWindowTag && reading.windowId !== null
-          ? React.createElement('span', { className: 'sq-ball-window' }, reading.windowId)
+          ? React.createElement('span', { className: 'sq-ball-window' }, t(`tag.${reading.windowId}`))
           : null,
       ),
       reading.simulated

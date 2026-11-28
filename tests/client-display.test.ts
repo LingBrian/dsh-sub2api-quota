@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Display rules shared by the ball and the card, plus settings-namespace
  * resolution.
  *
@@ -101,7 +101,7 @@ describe('ballReading', () => {
     assert.equal(reading.level, null)
   })
 
-  it('follows the widest window when configured to auto', () => {
+  it('follows the Host-preferred window when configured to auto', () => {
     const snapshot = snapshotOf([
       windowOf({ window: '7d', used: 1, limit: 4 }),
       windowOf({ window: '1m', source: 'subscription', used: 3, limit: 4 }),
@@ -109,6 +109,19 @@ describe('ballReading', () => {
     const reading = ballReading(snapshot, configOf({ ballMetric: 'auto' }))
     assert.equal(reading.windowId, '1m')
     assert.equal(reading.level, 75)
+  })
+
+  it('reads a subscription-only endpoint by default instead of showing N/A', () => {
+    // Default configuration: `auto` with no 5h window, so the Host-preferred
+    // daily window drives the ball and its window tag.
+    const snapshot = snapshotOf([
+      windowOf({ window: '1d', source: 'subscription', used: 9, limit: 50 }),
+      windowOf({ window: '7d', source: 'subscription', used: 13.2, limit: 200 }),
+    ], { preferredWindow: '1d' })
+    const reading = ballReading(snapshot, configOf())
+    assert.equal(configOf().ballMetric, 'auto')
+    assert.equal(reading.windowId, '1d')
+    assert.equal(reading.level, 18)
   })
 
   it('prefers an API-key 5h row over another dimension carrying the same id', () => {

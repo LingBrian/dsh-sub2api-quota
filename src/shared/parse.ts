@@ -412,9 +412,19 @@ export function parseUsagePayload(payload: unknown, context: ParseUsageContext):
     if (sources.has('api-key') && sources.has('wallet')) warnings.push('mixed-sources')
   }
 
-  const ballPreference: QuotaWindowId[] = ['5h', '7d', '1d', '1m', 'total']
-  const preferredWindow = ballPreference.find(id =>
-    visible.some(window => window.window === id && window.available)) ?? null
+  // `auto` reads the window that is closest to exhaustion: an API-key 5h window
+  // always wins when it exists, otherwise the available window with the largest
+  // used share (ties fall back to the canonical narrow-to-wide order). A window
+  // with no percentage (unlimited, or a wallet with no limit) never outranks one
+  // that has a real share.
+  const fiveHour = visible.find(window => window.window === '5h' && window.available)
+  const ranked = visible
+    .filter(window => window.available)
+    .map((window, index) => ({ window, index }))
+    .sort((left, right) =>
+      (right.window.usedPercent ?? -1) - (left.window.usedPercent ?? -1)
+      || left.index - right.index)
+  const preferredWindow = fiveHour?.window ?? ranked[0]?.window.window ?? null
 
   const status = asString(body.status)
   const isValid = body.isValid === undefined ? true : body.isValid !== false

@@ -454,6 +454,8 @@
   color: var(--dsw-alias-label-primary, #1f2329);
   font: inherit;
   font-size: 11.5px;
+  white-space: nowrap;
+  flex: none;
   cursor: pointer;
 }
 
@@ -607,6 +609,10 @@
   background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #4d6bfe) 16%, transparent);
   color: var(--dsw-alias-state-business-primary, #4d6bfe);
   white-space: nowrap;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: none;
 }
 
 .sq-badge[data-tone='muted'] {

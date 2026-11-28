@@ -75,8 +75,8 @@ export const Config = z.object({
     .volatile(),
   language: z.union(LANGUAGE_VALUES).default('auto').description('UI language')
     .volatile(),
-  ballMetric: z.union(BALL_METRIC_VALUES).default('5h')
-    .description('Window the ball reads; auto falls back to the widest available window')
+  ballMetric: z.union(BALL_METRIC_VALUES).default('auto')
+    .description('Window the ball reads; auto prefers the 5h key window, else the most-used window')
     .volatile(),
   mockScenario: z.union(MOCK_SCENARIO_VALUES).default('off')
     .description('Simulated data for UI checks; off for real requests')
@@ -267,7 +267,7 @@ export function resolveConfig(raw: unknown): ResolveConfigResult {
       showResetTime: unwrapVolatile(source.showResetTime as unknown) !== false,
       quotaSource: pickEnum(unwrapVolatile(source.quotaSource as unknown), QUOTA_SOURCE_VALUES, 'auto'),
       language: pickEnum(unwrapVolatile(source.language as unknown), LANGUAGE_VALUES, 'auto'),
-      ballMetric: pickEnum(unwrapVolatile(source.ballMetric as unknown), BALL_METRIC_VALUES, '5h'),
+      ballMetric: pickEnum(unwrapVolatile(source.ballMetric as unknown), BALL_METRIC_VALUES, 'auto'),
       mockScenario: pickEnum(unwrapVolatile(source.mockScenario as unknown), MOCK_SCENARIO_VALUES, 'off'),
     },
     warnings,
